@@ -1,0 +1,63 @@
+[project]
+name = "toml-tale"
+version = "0.1.0"
+description = "Checks and scaffolds projects from rules written in one TOML file."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Cauã" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+tale = "toml_tale.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+# Each rule group below enforces an item of CODING_STANDARDS.md.
+[tool.ruff.lint]
+preview = true
+explicit-preview-rules = true
+select = [
+    "E", "F", "W", "I",  # base style and import order
+    "N",                 # naming
+    "ANN",               # typed signatures
+    "B", "SIM", "RET",   # common bugs, flat control flow, early return
+    "C90", "PLR",        # small functions
+    "PLR1702",           # nesting depth (preview)
+    "ERA",               # no commented-out code
+    "BLE", "TRY",        # error handling
+    "PTH", "UP", "RUF",  # modern Python
+]
+ignore = ["TRY003"]      # messages next to the raise are easier to read
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.pylint]
+max-args = 4
+max-nested-blocks = 2
+max-statements = 25
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PLR2004"]  # literal values make tests clearer
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "strict"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
