@@ -36,6 +36,8 @@ fix = "Create a README.md."
             "[[rules]]\nname = 'a'\ntype = 'file-name'\npattern = 'a'\nfix = 'b'",
             "`files` is required",
         ),
+        ("[[commands]]\nname = 'a'\nfix = 'b'", "`run` is required"),
+        ("[[commands]]\nname = 'a'\nrun = 'ruff'\nfix = 'b'", "`run` must be a list"),
     ],
 )
 def test_invalid_config_is_explained(config: str, expected_message: str) -> None:

@@ -1,0 +1,63 @@
+# The rules toml-tale applies to itself. Run them with `uv run tale check`.
+
+exclude = [
+    ".git",
+    ".venv",
+    "__pycache__",
+    ".pytest_cache",
+    ".ruff_cache",
+    "build",
+    "dist",
+    "*.egg-info",
+]
+
+[[rules]]
+name = "readme-exists"
+type = "required-path"
+path = "README.md"
+fix = "Create a README.md that explains how to install and use the project."
+
+[[rules]]
+name = "license-exists"
+type = "required-path"
+path = "LICENSE"
+fix = "Add the LICENSE file."
+
+[[rules]]
+name = "tests-exist"
+type = "required-path"
+path = "tests"
+fix = "Create a tests folder with at least one test."
+
+[[rules]]
+name = "one-dependency-list"
+type = "forbidden-path"
+path = "requirements*.txt"
+fix = "Move the dependencies to pyproject.toml with `uv add` and delete the file."
+
+[[rules]]
+name = "snake-case-modules"
+type = "file-name"
+files = ["src/*.py", "tests/*.py"]
+pattern = '[a-z_][a-z0-9_]*\.py'
+fix = "Rename the file to snake_case."
+
+[[commands]]
+name = "ruff-format"
+run = ["uv", "run", "ruff", "format", "--check", "."]
+fix = "Run `uv run ruff format .`."
+
+[[commands]]
+name = "ruff-check"
+run = ["uv", "run", "ruff", "check", "."]
+fix = "Fix the lines above. `uv run ruff check --fix .` solves the simple ones."
+
+[[commands]]
+name = "pyright"
+run = ["uv", "run", "pyright"]
+fix = "Correct the types in the lines above."
+
+[[commands]]
+name = "pytest"
+run = ["uv", "run", "pytest"]
+fix = "Fix the code until the failing tests above pass."

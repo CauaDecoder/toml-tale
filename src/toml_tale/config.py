@@ -8,6 +8,7 @@ from pathlib import Path, PurePosixPath
 
 from toml_tale.checks import Check
 from toml_tale.errors import TaleError
+from toml_tale.linter import Linter
 from toml_tale.rules import FileName, ForbiddenPath, RequiredPath
 from toml_tale.toml_table import TomlTable
 
@@ -40,10 +41,18 @@ def parse_config(text: str) -> Config:
     except tomllib.TOMLDecodeError as error:
         raise TaleError(f"{CONFIG_NAME} is not valid TOML: {error}. Fix the syntax.") from error
 
-    root.reject_unknown_keys({"exclude", "rules"})
-    return Config(
-        exclude=root.read_texts("exclude"),
-        checks=tuple(build_rule(table) for table in root.read_tables("rules")),
+    root.reject_unknown_keys({"exclude", "rules", "commands"})
+    rules = [build_rule(table) for table in root.read_tables("rules")]
+    linters = [build_linter(table) for table in root.read_tables("commands")]
+    return Config(exclude=root.read_texts("exclude"), checks=(*rules, *linters))
+
+
+def build_linter(table: TomlTable) -> Check:
+    table.reject_unknown_keys({"name", "run", "fix"})
+    return Linter(
+        name=table.read_text("name"),
+        command=table.read_required_texts("run"),
+        fix=table.read_text("fix"),
     )
 
 
