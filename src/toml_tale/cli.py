@@ -10,7 +10,7 @@ from pathlib import Path
 from toml_tale.checks import Project, Violation, find_all_violations
 from toml_tale.config import load_config
 from toml_tale.errors import TaleError
-from toml_tale.project_files import list_files
+from toml_tale.project_files import list_files, select_changed_files
 from toml_tale.scaffold import create_project
 
 EXIT_OK = 0
@@ -28,6 +28,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     check = commands.add_parser("check", help="check a project against its tale.toml")
     check.add_argument("folder", nargs="?", type=Path, default=Path(), help="default: this folder")
+    check.add_argument(
+        "--changed",
+        action="store_true",
+        help="give linters only the files that differ from the last commit",
+    )
     check.set_defaults(run=run_check)
 
     new = commands.add_parser("new", help="create a Python project that passes tale check")
@@ -53,7 +58,9 @@ def main(arguments: Sequence[str] | None = None) -> int:
 def run_check(options: argparse.Namespace) -> int:
     folder: Path = options.folder
     config = load_config(folder)
-    project = Project(folder, list_files(folder, config.exclude))
+    files = list_files(folder, config.exclude)
+    changed_files = select_changed_files(folder, files) if options.changed else None
+    project = Project(folder, files, changed_files)
 
     violations = find_all_violations(config.checks, project)
     for violation in violations:

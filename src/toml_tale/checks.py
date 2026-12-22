@@ -11,6 +11,8 @@ from typing import Protocol
 class Project:
     folder: Path
     files: tuple[PurePosixPath, ...]
+    changed_files: tuple[PurePosixPath, ...] | None = None
+    """Set only when linters should look at the changed files instead of the whole project."""
 
 
 @dataclass(frozen=True)

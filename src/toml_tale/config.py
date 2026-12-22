@@ -8,7 +8,7 @@ from pathlib import Path, PurePosixPath
 
 from toml_tale.checks import Check
 from toml_tale.errors import TaleError
-from toml_tale.linter import Linter
+from toml_tale.linter import FILES_PLACEHOLDER, Linter
 from toml_tale.rules import FileName, ForbiddenPath, RequiredPath
 from toml_tale.toml_table import TomlTable
 
@@ -48,10 +48,15 @@ def parse_config(text: str) -> Config:
 
 
 def build_linter(table: TomlTable) -> Check:
-    table.reject_unknown_keys({"name", "run", "fix"})
+    table.reject_unknown_keys({"name", "run", "files", "fix"})
+    command = table.read_required_texts("run")
+    files = table.read_texts("files")
+    if files and FILES_PLACEHOLDER not in command:
+        raise TaleError(f"{table.label}: `files` only works with {FILES_PLACEHOLDER} in `run`.")
     return Linter(
         name=table.read_text("name"),
-        command=table.read_required_texts("run"),
+        command=command,
+        files=files or ("*",),
         fix=table.read_text("fix"),
     )
 

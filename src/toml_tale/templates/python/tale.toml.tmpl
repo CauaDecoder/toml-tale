@@ -38,12 +38,14 @@ fix = "Rename the file to snake_case."
 
 [[commands]]
 name = "ruff-format"
-run = ["uv", "run", "ruff", "format", "--check", "."]
+run = ["uv", "run", "ruff", "format", "--check", "{files}"]
+files = ["*.py", "*.md"]
 fix = "Run `uv run ruff format .`."
 
 [[commands]]
 name = "ruff-check"
-run = ["uv", "run", "ruff", "check", "."]
+run = ["uv", "run", "ruff", "check", "{files}"]
+files = ["*.py", "pyproject.toml"]
 fix = "Fix the lines above. `uv run ruff check --fix .` solves the simple ones."
 
 [[commands]]
