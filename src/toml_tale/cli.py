@@ -11,6 +11,7 @@ from toml_tale.checks import Project, Violation, find_all_violations
 from toml_tale.config import load_config
 from toml_tale.errors import TaleError
 from toml_tale.project_files import list_files
+from toml_tale.scaffold import create_project
 
 EXIT_OK = 0
 EXIT_VIOLATIONS = 1
@@ -28,6 +29,10 @@ def build_parser() -> argparse.ArgumentParser:
     check = commands.add_parser("check", help="check a project against its tale.toml")
     check.add_argument("folder", nargs="?", type=Path, default=Path(), help="default: this folder")
     check.set_defaults(run=run_check)
+
+    new = commands.add_parser("new", help="create a Python project that passes tale check")
+    new.add_argument("name", help="project name, such as my-project")
+    new.set_defaults(run=run_new)
     return parser
 
 
@@ -55,6 +60,12 @@ def run_check(options: argparse.Namespace) -> int:
         print(format_violation(violation))
     print(f"{len(config.checks)} checks, {len(violations)} violations.")
     return EXIT_VIOLATIONS if violations else EXIT_OK
+
+
+def run_new(options: argparse.Namespace) -> int:
+    folder = create_project(options.name, Path())
+    print(f"Created {folder}. Next: cd {folder}, then run `tale check`.")
+    return EXIT_OK
 
 
 def format_violation(violation: Violation) -> str:
