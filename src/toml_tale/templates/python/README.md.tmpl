@@ -1,0 +1,20 @@
+# $project_name
+
+Describe here what the project does.
+
+## Setup
+
+Requires [uv](https://docs.astral.sh/uv/) and [toml-tale](https://github.com/CauaDecoder/toml-tale).
+
+```bash
+uv tool install git+https://github.com/CauaDecoder/toml-tale
+uv sync
+```
+
+## Checks
+
+`tale check` applies the rules in `tale.toml`: project structure, formatting, linting, types and tests.
+
+```bash
+tale check
+```

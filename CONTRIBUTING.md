@@ -11,9 +11,10 @@ uv run ruff format --check .
 uv run ruff check .
 uv run pyright
 uv run pytest
+uv run tale check
 ```
 
-CI runs the same four commands on Linux and Windows.
+CI runs the same five commands on Linux and Windows.
 
 ## Pull requests
 
